@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetik Studio — Kinetic Typography &amp; Carousel Designer</title>
+  <!-- Google Fonts: Montserrat for bold display headlines, Inter for crisp studio UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-root: #090A0E;
+      --bg-panel: #111319;
+      --bg-elevated: #181B24;
+      --border-subtle: #232734;
+      --accent: #C90020;
+      --accent-dark: #900018;
+      --text-main: #FFFFFF;
+      --text-muted: #8B93A7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-root);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom pro studio scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #262B3A; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #363E54; }
+
+    /* Precision range sliders */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #232734;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    /* Center stage dot-matrix drafting table */
+    .stage-bg {
+      background-color: #07080B;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Crisp scaled canvas presentation */
+    #studioCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow:
+        0 28px 70px -18px rgba(0, 0, 0, 0.88),
+        0 0 0 1px rgba(255, 255, 255, 0.09);
+      transform-origin: center center;
+      transition: transform 0.16s ease-out;
+    }
+
+    /* Live recording dot animation */
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    .pulse-dot { animation: recPulse 1s infinite ease-in-out; }
+
+    /* Toast transition */
+    #toast {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#090A0E] text-white selection:bg-[#C90020]/40">
+
+  <!-- ==================== TOP STUDIO HEADER ==================== -->
+  <header class="h-14 px-3 sm:px-5 border-b border-[#232734] bg-[#0C0E14]/95 backdrop-blur flex items-center justify-between gap-2 sticky top-0 z-40">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center shadow-lg" style="background: linear-gradient(135deg, #C90020, #900018);">
+        <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+      </div>
+      <div class="hidden sm:flex items-center gap-2">
+        <span class="font-bold tracking-tight text-sm" style="font-family: Montserrat, sans-serif;">KINETIK</span>
+        <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#181B24] text-[#8B93A7] border border-[#232734]">Studio</span>
+      </div>
+    </div>
+
+    <!-- Center Mode Switcher Tabs -->
+    <nav class="flex items-center p-1 rounded-xl bg-[#111319] border border-[#232734] shrink-0" role="tablist">
+      <button id="tabReel" type="button" role="tab" aria-selected="true"
+        class="mode-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-[#C90020] text-white shadow">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="2" y="2" width="20" height="20" rx="3"></rect>
+          <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"></polygon>
+        </svg>
+        <span class="hidden sm:inline">Kinetic Reel Maker</span>
+        <span class="sm:hidden">Reel</span>
+      </button>
+      <button id="tabCarousel" type="button" role="tab" aria-selected="false"
+        class="mode-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-[#8B93A7] hover:text-white">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="4" width="13" height="16" rx="2"></rect>
+          <path d="M19 7v10a2 2 0 0 1-2 2"></path>
+        </svg>
+        <span class="hidden sm:inline">Carousel Slide Designer</span>
+        <span class="sm:hidden">Carousel</span>
+      </button>
+    </nav>
+
+    <!-- Right Header Controls: Audio Mute + Export Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btnMute" type="button" title="Toggle Procedural SFX"
+        class="w-8 h-8 rounded-lg bg-[#181B24] hover:bg-[#222634] border border-[#232734] text-white flex items-center justify-center transition">
+        <!-- Sound On icon -->
+        <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <!-- Sound Off icon -->
+        <svg id="iconSoundOff" class="w-4 h-4 hidden text-[#8B93A7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <button id="btnExportPNG" type="button"
+        class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#181B24] hover:bg-[#222634] border border-[#232734] text-white transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-[#8B93A7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>PNG</span>
+      </button>
+
+      <button id="btnExportWebM" type="button"
+        class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C90020] hover:bg-[#A6001A] text-white shadow-lg shadow-[#C90020]/25 transition flex items-center gap-1.5">
+        <span id="recDot" class="w-2 h-2 rounded-full bg-white"></span>
+        <span id="recBtnLabel" class="hidden sm:inline">Record WebM</span>
+        <span id="recBtnLabelShort" class="sm:hidden">WebM</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 3-COLUMN WORKSPACE ==================== -->
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+
+    <!-- LEFT SIDEBAR: Templates (Reel) / Slides Manager (Carousel) -->
+    <aside class="w-full lg:w-[252px] xl:w-[270px] border-b lg:border-b-0 lg:border-r border-[#232734] bg-[#111319] flex flex-col order-2 lg:order-1 lg:max-h-[calc(100vh-56px)] lg:overflow-y-auto">
+
+      <!-- Left Panel: Reel Templates -->
+      <div id="leftReelPanel" class="p-4 space-y-4">
+        <div>
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-[#8B93A7] mb-2.5">Motion Templates</h2>
+          <div class="space-y-2" id="templateList">
+            <button data-template="kinetic" class="tpl-btn w-full p-3 rounded-xl border text-left transition flex items-start gap-2.5 bg-[#C90020]/15 border-[#C90020]">
+              <div class="w-7 h-7 rounded-lg bg-[#C90020]/25 text-[#FF4D6A] flex items-center justify-center shrink-0 text-xs font-black">Aa</div>
+              <div>
+                <div class="text-xs font-semibold text-white">Kinetic Wipe</div>
+                <div class="text-[10px] text-[#8B93A7] mt-0.5">Staggered masked reveal</div>
+              </div>
+            </button>
+            <button data-template="stat" class="tpl-btn w-full p-3 rounded-xl border text-left transition flex items-start gap-2.5 bg-[#181B24] border-[#232734] hover:border-[#37405A]">
+              <div class="w-7 h-7 rounded-lg bg-[#232734] text-[#CBD5E1] flex items-center justify-center shrink-0 text-xs font-bold">60</div>
+              <div>
+                <div class="text-xs font-semibold text-white">Radial Stat Pulse</div>
+                <div class="text-[10px] text-[#8B93A7] mt-0.5">Animated counter ring</div>
+              </div>
+            </button>
+            <button data-template="lower" class="tpl-btn w-full p-3 rounded-xl border text-left transition flex items-start gap-2.5 bg-[#181B24] border-[#232734] hover:border-[#37405A]">
+              <div class="w-7 h-7 rounded-lg bg-[#232734] text-[#CBD5E1] flex items-center justify-center shrink-0 text-xs font-bold">▭</div>
+              <div>
+                <div class="text-xs font-semibold text-white">Broadcast Lower Third</div>
+                <div class="text-[10px] text-[#8B93A7] mt-0.5">Split pillar badge slide</div>
+              </div>
+            </button>
+            <button data-template="neon" class="tpl-btn w-full p-3 rounded-xl border text-left transition flex items-start gap-2.5 bg-[#181B24] border-[#232734] hover:border-[#37405A]">
+              <div class="w-7 h-7 rounded-lg bg-[#232734] text-[#CBD5E1] flex items-center justify-center shrink-0 text-xs font-bold">⌘</div>
+              <div>
+                <div class="text-xs font-semibold text-white">Cyber Horizon Grid</div>
+                <div class="text-[10px] text-[#8B93A7] mt-0.5">3D perspective wave</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Aspect Ratio Selector for Reel -->
+        <div class="pt-3 border-t border-[#232734]">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-[#8B93A7] mb-2.5">Reel Aspect Ratio</h2>
+          <div class="grid grid-cols-3 gap-1.5" id="aspectList">
+            <button data-aspect="9:16" class="aspect-btn py-2 px-1 rounded-lg border text-[11px] font-semibold bg-[#C90020] border-[#C90020] text-white transition">9:16</button>
+            <button data-aspect="16:9" class="aspect-btn py-2 px-1 rounded-lg border text-[11px] font-medium bg-[#181B24] border-[#232734] text-[#8B93A7] hover:text-white transition">16:9</button>
+            <button data-aspect="1:1" class="aspect-btn py-2 px-1 rounded-lg border text-[11px] font-medium bg-[#181B24] border-[#232734] text-[#8B93A7] hover:text-white transition">1:1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left Panel: Carousel Slides Manager -->
+      <div id="leftCarouselPanel" class="hidden p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-[#8B93A7]">Slides (4:5 • 1080×1350)</h2>
+          <button id="btnAddSlide" type="button"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#C90020] hover:bg-[#A6001A] text-white transition flex items-center gap-1">
+            <span>+</span> Add
+          </button>
+        </div>
+
+        <div id="slideList" class="space-y-2">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div class="pt-2 border-t border-[#232734]">
+          <button id="btnDeleteSlide" type="button"
+            class="w-full py-2 rounded-lg text-xs font-medium bg-[#181B24] hover:bg-red-950/60 border border-[#232734] hover:border-red-800/70 text-[#8B93A7] hover:text-red-300 transition flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            <span>Delete Active Slide</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: Live Canvas + Zoom / Safe-Zone + Timeline -->
+    <main class="flex-1 flex flex-col min-w-0 order-1 lg:order-2">
+
+      <!-- Stage Top Utility Bar -->
+      <div class="px-3 sm:px-4 py-2 border-b border-[#232734] bg-[#0C0E14] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-[11px] font-mono">
+          <span id="stageResBadge" class="px-2 py-0.5 rounded bg-[#181B24] border border-[#232734] text-white">1080×1920</span>
+          <span id="stageFpsBadge" class="flex items-center gap-1.5 text-[#8B93A7]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="fpsValue">60 FPS</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Safe Zone Grid Toggle -->
+          <button id="btnSafeZone" type="button"
+            class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-[#181B24] border border-[#232734] text-[#8B93A7] hover:text-white transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="1"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+              <line x1="15" y1="3" x2="15" y2="21"></line>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="3" y1="15" x2="21" y2="15"></line>
+            </svg>
+            <span>Safe Zone</span>
+          </button>
+
+          <!-- Stage Zoom Control -->
+          <div class="flex items-center gap-1 bg-[#181B24] border border-[#232734] rounded-md px-1.5 py-0.5">
+            <button id="btnZoomOut" type="button" class="w-5 h-5 text-xs text-[#8B93A7] hover:text-white">−</button>
+            <span id="zoomLabel" class="text-[11px] font-mono text-white w-9 text-center">100%</span>
+            <button id="btnZoomIn" type="button" class="w-5 h-5 text-xs text-[#8B93A7] hover:text-white">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Viewport -->
+      <div class="flex-1 stage-bg p-4 sm:p-6 flex items-center justify-center relative min-h-[360px] lg:min-h-0 max-h-[64vh] lg:max-h-[calc(100vh-172px)] overflow-hidden">
+        <canvas id="studioCanvas" width="1080" height="1920"></canvas>
+
+        <!-- Live Video Recording Indicator Overlay -->
+        <div id="recordingHUD" class="hidden absolute top-4 right-4 w-56 p-3 rounded-xl bg-[#090A0E]/92 border border-[#C90020]/70 backdrop-blur shadow-2xl space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="flex items-center gap-2 text-white">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#C90020] pulse-dot"></span>
+              Recording WebM
+            </span>
+            <span id="recPercent" class="font-mono text-[#FF4D6A]">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[#232734] overflow-hidden">
+            <div id="recProgressBar" class="h-full bg-[#C90020] transition-all duration-75" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Playback Timeline (Reel Mode) -->
+      <div id="timelineBar" class="px-4 py-3 border-t border-[#232734] bg-[#111319] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnPlayPause" type="button" title="Play / Pause (Space)"
+            class="w-9 h-9 rounded-lg bg-[#C90020] hover:bg-[#A6001A] text-white flex items-center justify-center transition shadow-md shadow-[#C90020]/25">
+            <svg id="iconPause" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg id="iconPlay" class="w-4 h-4 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </button>
+          <button id="btnRestart" type="button" title="Restart Loop"
+            class="w-9 h-9 rounded-lg bg-[#181B24] hover:bg-[#232734] border border-[#232734] text-[#8B93A7] hover:text-white flex items-center justify-center transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex-1 flex items-center gap-3 min-w-0">
+          <span id="timeLabel" class="text-xs font-mono text-white w-24 shrink-0">0.00s / 4.00s</span>
+          <input id="scrubber" type="range" min="0" max="1" step="0.001" value="0" class="studio-slider flex-1" />
+        </div>
+      </div>
+
+      <!-- Bottom Quick Slide Strip (Carousel Mode) -->
+      <div id="carouselBottomBar" class="hidden px-4 py-3 border-t border-[#232734] bg-[#111319] items-center justify-between gap-3">
+        <button id="btnPrevSlide" type="button" class="px-3 py-1.5 rounded-lg bg-[#181B24] hover:bg-[#232734] border border-[#232734] text-xs font-medium text-white transition">← Previous</button>
+        <span id="carouselCounterLabel" class="text-xs font-mono text-[#8B93A7]">Slide 1 of 3</span>
+        <button id="btnNextSlide" type="button" class="px-3 py-1.5 rounded-lg bg-[#181B24] hover:bg-[#232734] border border-[#232734] text-xs font-medium text-white transition">Next →</button>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR: Text, Fonts, Color Presets, Background & Animation -->
+    <aside class="w-full lg:w-[320px] xl:w-[340px] border-t lg:border-t-0 lg:border-l border-[#232734] bg-[#111319] flex flex-col order-3 lg:max-h-[calc(100vh-56px)] lg:overflow-y-auto">
+
+      <!-- 1. Brand Color Presets -->
+      <div class="p-4 border-b border-[#232734]">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8B93A7] mb-2.5">Brand Color Presets</label>
+        <div class="grid grid-cols-2 gap-2" id="presetGrid">
+          <button data-preset="crimson" class="preset-btn p-2.5 rounded-xl border text-left transition bg-[#C90020]/15 border-[#C90020]">
+            <div class="flex items-center gap-1 mb-1.5">
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#900018"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#C90020"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#FFFFFF"></span>
+            </div>
+            <div class="text-xs font-semibold text-white">Crimson Red</div>
+          </button>
+
+          <button data-preset="gold" class="preset-btn p-2.5 rounded-xl border text-left transition bg-[#181B24] border-[#232734] hover:border-[#37405A]">
+            <div class="flex items-center gap-1 mb-1.5">
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#0B101E"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#D4AF37"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#FFF8E7"></span>
+            </div>
+            <div class="text-xs font-semibold text-white">Midnight Gold</div>
+          </button>
+
+          <button data-preset="cyber" class="preset-btn p-2.5 rounded-xl border text-left transition bg-[#181B24] border-[#232734] hover:border-[#37405A]">
+            <div class="flex items-center gap-1 mb-1.5">
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#080B14"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#00F0FF"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#B829FF"></span>
+            </div>
+            <div class="text-xs font-semibold text-white">Cyber Neon</div>
+          </button>
+
+          <button data-preset="minimal" class="preset-btn p-2.5 rounded-xl border text-left transition bg-[#181B24] border-[#232734] hover:border-[#37405A]">
+            <div class="flex items-center gap-1 mb-1.5">
+              <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:#F7F7F9"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:#111319"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:#C90020"></span>
+            </div>
+            <div class="text-xs font-semibold text-white">Minimal White</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Content & Typography Inspector -->
+      <div class="p-4 border-b border-[#232734] space-y-3">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8B93A7]">Text &amp; Typography</label>
+
+        <div>
+          <label for="inputHeadline" class="block text-xs text-[#CBD5E1] mb-1">Headline</label>
+          <textarea id="inputHeadline" rows="2" maxlength="64"
+            class="w-full px-3 py-2 rounded-lg bg-[#090A0E] border border-[#232734] focus:border-[#C90020] focus:outline-none text-sm text-white resize-none">SHIP FASTER</textarea>
+        </div>
+
+        <div>
+          <label for="inputSubtitle" class="block text-xs text-[#CBD5E1] mb-1">Subtitle / Caption</label>
+          <textarea id="inputSubtitle" rows="2" maxlength="110"
+            class="w-full px-3 py-2 rounded-lg bg-[#090A0E] border border-[#232734] focus:border-[#C90020] focus:outline-none text-sm text-white resize-none">Open-source 60 FPS kinetic typography right in your browser.</textarea>
+        </div>
+
+        <div>
+          <label for="inputBadge" class="block text-xs text-[#CBD5E1] mb-1">Badge Label</label>
+          <input id="inputBadge" type="text" maxlength="24" value="PRO TIP"
+            class="w-full px-3 py-2 rounded-lg bg-[#090A0E] border border-[#232734] focus:border-[#C90020] focus:outline-none text-sm text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div>
+            <label for="selectFont" class="block text-xs text-[#CBD5E1] mb-1">Headline Font</label>
+            <select id="selectFont" class="w-full px-2.5 py-2 rounded-lg bg-[#090A0E] border border-[#232734] text-xs text-white focus:border-[#C90020] focus:outline-none">
+              <option value="Montserrat">Montserrat</option>
+              <option value="Inter">Inter</option>
+            </select>
+          </div>
+          <div>
+            <label for="sliderHeadlineScale" class="flex justify-between text-xs text-[#CBD5E1] mb-1">
+              <span>Size</span>
+              <span id="headlineScaleVal" class="font-mono">100%</span>
+            </label>
+            <input id="sliderHeadlineScale" type="range" min="0.7" max="1.35" step="0.05" value="1.0" class="studio-slider mt-2" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Background Pattern & Custom Colors -->
+      <div class="p-4 border-b border-[#232734] space-y-3">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8B93A7]">Background &amp; Accents</label>
+
+        <div>
+          <span class="block text-xs text-[#CBD5E1] mb-1.5">Pattern Overlay</span>
+          <div class="grid grid-cols-4 gap-1.5" id="patternList">
+            <button data-pattern="dots" class="pat-btn py-1.5 rounded-lg border text-[11px] font-semibold bg-[#C90020] border-[#C90020] text-white transition">Dots</button>
+            <button data-pattern="grid" class="pat-btn py-1.5 rounded-lg border text-[11px] font-medium bg-[#181B24] border-[#232734] text-[#8B93A7] hover:text-white transition">Lines</button>
+            <button data-pattern="mesh" class="pat-btn py-1.5 rounded-lg border text-[11px] font-medium bg-[#181B24] border-[#232734] text-[#8B93A7] hover:text-white transition">Mesh</button>
+            <button data-pattern="none" class="pat-btn py-1.5 rounded-lg border text-[11px] font-medium bg-[#181B24] border-[#232734] text-[#8B93A7] hover:text-white transition">None</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="flex items-center justify-between bg-[#090A0E] border border-[#232734] rounded-lg px-2.5 py-1.5">
+            <span class="text-[11px] text-[#CBD5E1]">Accent</span>
+            <input id="colorAccent" type="color" value="#C90020" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
+          </div>
+          <div class="flex items-center justify-between bg-[#090A0E] border border-[#232734] rounded-lg px-2.5 py-1.5">
+            <span class="text-[11px] text-[#CBD5E1]">Canvas</span>
+            <input id="colorBg" type="color" value="#0C0D12" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Animation Controls (Reel Mode) -->
+      <div id="reelPhysicsSection" class="p-4 space-y-4">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8B93A7]">Animation &amp; Particles</label>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-[#CBD5E1]">Loop Duration</span>
+            <span id="durationVal" class="font-mono text-white">4.0s</span>
+          </div>
+          <input id="sliderDuration" type="range" min="2" max="10" step="0.5" value="4.0" class="studio-slider" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-[#CBD5E1]">Playback Speed</span>
+            <span id="speedVal" class="font-mono text-white">1.0x</span>
+          </div>
+          <input id="sliderSpeed" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="studio-slider" />
+        </div>
+
+        <label class="flex items-center justify-between cursor-pointer pt-1">
+          <span class="text-xs text-[#CBD5E1]">Procedural Particles</span>
+          <input id="toggleParticles" type="checkbox" checked class="sr-only peer" />
+          <div class="w-9 h-5 bg-[#232734] rounded-full peer peer-checked:bg-[#C90020] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+        </label>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-[#181B24] border border-[#232734] text-xs font-medium text-white shadow-2xl opacity-0 pointer-events-none z-50">
+    Ready
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ================================================================
+      // 1. BRAND PRESETS & STATE
+      // ================================================================
+      const PRESETS = {
+        crimson: {
+          name: 'Crimson Red',
+          bg: '#0C0D12',
+          bgSecondary: '#900018',
+          accent: '#C90020',
+          text: '#FFFFFF',
+          muted: '#CBD5E1'
+        },
+        gold: {
+          name: 'Midnight Gold',
+          bg: '#0B101E',
+          bgSecondary: '#1E2942',
+          accent: '#D4AF37',
+          text: '#FFF8E7',
+          muted: '#A8B3C7'
+        },
+        cyber: {
+          name: 'Cyber Neon',
+          bg: '#080B14',
+          bgSecondary: '#B829FF',
+          accent: '#00F0FF',
+          text: '#FFFFFF',
+          muted: '#94A3B8'
+        },
+        minimal: {
+          name: 'Minimal White',
+          bg: '#F7F7F9',
+          bgSecondary: '#E5E7EB',
+          accent: '#C90020',
+          text: '#111319',
+          muted: '#4B5563'
+        }
+      };
+
+      const ASPECTS = {
+        '9:16': { width: 1080, height: 1920, label: '1080×1920' },
+        '16:9': { width: 1920, height: 1080, label: '1920×1080' },
+        '1:1':  { width: 1080, height: 1080, label: '1080×1080' }
+      };
+
+      const state = {
+        mode: 'reel', // 'reel' | 'carousel'
+        template: 'kinetic',
+        aspect: '9:16',
+        presetKey: 'crimson',
+        accent: PRESETS.crimson.accent,
+        accentDark: PRESETS.crimson.bgSecondary,
+        bg: PRESETS.crimson.bg,
+        textColor: PRESETS.crimson.text,
+        mutedColor: PRESETS.crimson.muted,
+        fontFamily: 'Montserrat',
+        headlineScale: 1.0,
+        pattern: 'dots', // 'dots' | 'grid' | 'mesh' | 'none'
+        showSafeZone: false,
+        showParticles: true,
+        zoom: 1.0,
+        muted: false,
+        isPlaying: true,
+        duration: 4.0,
+        speed: 1.0,
+        progress: 0,
+        isRecording: false,
+        // Reel copy
+        reelHeadline: 'SHIP FASTER',
+        reelSubtitle: 'Open-source 60 FPS kinetic typography right in your browser.',
+        reelBadge: 'PRO TIP',
+        // Carousel slides (4:5 • 1080x1350)
+        activeSlideIdx: 0,
+        slides: [
+          {
+            badge: 'SWIPE →',
+            headline: 'BUILD PRO VISUALS IN BROWSER',
+            subtitle: 'No heavy software. Customize, animate, and export crisp 4:5 slides in seconds.'
+          },
+          {
+            badge: 'KEY FEATURE',
+            headline: '60 FPS KINETIC TYPOGRAPHY',
+            subtitle: 'Smooth cubic easing, procedural particles, and Web Audio sound design built in.'
+          },
+          {
+            badge: 'EXPORT READY',
+            headline: 'ONE-CLICK PNG & WEBM',
+            subtitle: 'Download high-resolution graphics or record looping videos straight from Canvas.'
+          }
+        ]
+      };
+
+      // Deterministic particle pool for smooth 60 FPS loops
+      const PARTICLES = Array.from({ length: 52 }, (_, i) => ({
+        x: ((i * 73.17) % 100) / 100,
+        y: ((i * 43.29) % 100) / 100,
+        size: 1.8 + (i % 4) * 1.4,
+        speedY: 0.04 + (i % 5) * 0.015,
+        alpha: 0.14 + (i % 5) * 0.07,
+        phase: (i * 0.65) % (Math.PI * 2)
+      }));
+
+      // Canvas & UI Elements
+      const canvas = document.getElementById('studioCanvas');
+      const ctx = canvas.getContext('2d');
+      const elStageResBadge = document.getElementById('stageResBadge');
+      const elFpsValue = document.getElementById('fpsValue');
+      const elTimeLabel = document.getElementById('timeLabel');
+      const elScrubber = document.getElementById('scrubber');
+      const elToast = document.getElementById('toast');
+
+      // ================================================================
+      // 2. EASING & COLOR UTILITIES
+      // ================================================================
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const seg = (t, a, b) => clamp01((t - a) / (b - a));
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      const easeOutQuart = (t) => 1 - Math.pow(1 - clamp01(t), 4);
+      const easeInOutCubic = (t) => {
+        t = clamp01(t);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      };
+      const easeOutBack = (t) => {
+        t = clamp01(t);
+        const c1 = 1.70158;
+        return 1 + (c1 + 1) * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16) || 201;
+        const g = parseInt(clean.substring(2, 4), 16) || 0;
+        const b = parseInt(clean.substring(4, 6), 16) || 32;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function wrapLines(text, maxWidth, font) {
+        ctx.font = font;
+        const words = (text || '').trim().split(/\s+/);
+        if (!words.length || !words[0]) return [];
+        const lines = [];
+        let line = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = line + ' ' + words[i];
+          if (ctx.measureText(test).width > maxWidth) {
+            lines.push(line);
+            line = words[i];
+          } else {
+            line = test;
+          }
+        }
+        lines.push(line);
+        return lines;
+      }
+
+      // ================================================================
+      // 3. PROCEDURAL WEB AUDIO API SFX ENGINE
+      // ================================================================
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playSFX(type = 'click') {
+        if (state.muted) return;
+        try {
+          const ac = getAudioCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+
+          if (type === 'whoosh') {
+            const len = Math.floor(ac.sampleRate * 0.22);
+            const buf = ac.createBuffer(1, len, ac.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            const filter = ac.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(320, now);
+            filter.frequency.exponentialRampToValueAtTime(2100, now + 0.18);
+            filter.Q.value = 1.5;
+            const gain = ac.createGain();
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.08, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+            src.start(now);
+          } else if (type === 'pop') {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.07);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.connect(gain); gain.connect(ac.destination);
+            osc.start(now); osc.stop(now + 0.12);
+          } else {
+            // subtle impact click
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.14, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.connect(gain); gain.connect(ac.destination);
+            osc.start(now); osc.stop(now + 0.24);
+          }
+        } catch (err) {
+          // ignore audio context restrictions
+        }
+      }
+
+      // ================================================================
+      // 4. SHARED BACKGROUND, PATTERN & SAFE ZONE RENDERERS
+      // ================================================================
+      function drawBackgroundAndPattern(w, h, t) {
+        ctx.fillStyle = state.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft glowing accent aura
+        const pulse = state.mode === 'reel' ? (0.14 + 0.05 * Math.sin(t * Math.PI * 2)) : 0.18;
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.72);
+        grad.addColorStop(0, hexToRgba(state.accent, pulse));
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        const isLight = state.presetKey === 'minimal' && state.bg.toUpperCase() === '#F7F7F9';
+        const patColor = isLight ? 'rgba(17,19,25,0.08)' : 'rgba(255,255,255,0.07)';
+        const scale = Math.min(w, h) / 1080;
+
+        if (state.pattern === 'dots') {
+          ctx.fillStyle = patColor;
+          const step = 48 * scale;
+          const r = 2.6 * scale;
+          for (let y = step / 2; y < h; y += step) {
+            for (let x = step / 2; x < w; x += step) {
+              ctx.beginPath();
+              ctx.arc(x, y, r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (state.pattern === 'grid') {
+          ctx.strokeStyle = patColor;
+          ctx.lineWidth = 1.5;
+          const step = 90 * scale;
+          const shift = state.mode === 'reel' ? (t * 45 * scale) % step : 0;
+          for (let x = 0; x < w; x += step) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+          for (let y = -step; y < h + step; y += step) {
+            ctx.beginPath(); ctx.moveTo(0, y + shift); ctx.lineTo(w, y + shift); ctx.stroke();
+          }
+        } else if (state.pattern === 'mesh') {
+          const g1 = ctx.createRadialGradient(w * 0.18, h * 0.18, 0, w * 0.18, h * 0.18, w * 0.65);
+          g1.addColorStop(0, hexToRgba(state.accent, 0.24));
+          g1.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g1;
+          ctx.fillRect(0, 0, w, h);
+
+          const g2 = ctx.createRadialGradient(w * 0.85, h * 0.82, 0, w * 0.85, h * 0.82, w * 0.68);
+          g2.addColorStop(0, hexToRgba(state.accentDark, 0.26));
+          g2.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g2;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      function drawParticles(w, h, t) {
+        if (!state.showParticles || state.mode !== 'reel') return;
+        const isLight = state.presetKey === 'minimal' && state.bg.toUpperCase() === '#F7F7F9';
+        const baseColor = isLight ? '17,19,25' : '255,255,255';
+        const scale = Math.min(w, h) / 1080;
+
+        ctx.save();
+        for (const p of PARTICLES) {
+          const py = ((p.y - t * p.speedY * 2.4) % 1 + 1) % 1;
+          const px = p.x + Math.sin(t * Math.PI * 2 + p.phase) * 0.014;
+          const a = p.alpha * (0.55 + 0.45 * Math.sin(t * Math.PI * 4 + p.phase));
+          ctx.fillStyle = `rgba(${baseColor}, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px * w, py * h, p.size * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawSafeZone(w, h) {
+        if (!state.showSafeZone) return;
+        const px = w * 0.08;
+        const py = h * 0.08;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.5)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([12, 10]);
+        ctx.strokeRect(px, py, w - px * 2, h - py * 2);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 8]);
+        for (let i = 1; i <= 2; i++) {
+          ctx.beginPath(); ctx.moveTo((w / 3) * i, 0); ctx.lineTo((w / 3) * i, h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, (h / 3) * i); ctx.lineTo(w, (h / 3) * i); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // ================================================================
+      // 5. KINETIC REEL TEMPLATES (Mode 1)
+      // ================================================================
+      function renderReelFrame(t) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const scale = Math.min(w, h) / 1080;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        drawBackgroundAndPattern(w, h, t);
+
+        if (state.template === 'kinetic') {
+          const inBar = easeOutQuart(seg(t, 0.04, 0.28));
+          const inSub = easeOutCubic(seg(t, 0.22, 0.50));
+          const outFade = 1 - easeInOutCubic(seg(t, 0.86, 1.0));
+
+          ctx.save();
+          ctx.globalAlpha = outFade;
+
+          // Badge pill above
+          if (state.reelBadge) {
+            const bIn = easeOutBack(seg(t, 0.05, 0.30));
+            ctx.save();
+            ctx.translate(cx, cy - 230 * scale + (1 - bIn) * 28 * scale);
+            ctx.font = `700 ${Math.round(26 * scale)}px Inter, sans-serif`;
+            const bt = state.reelBadge.toUpperCase();
+            const bw = ctx.measureText(bt).width + 52 * scale;
+            const bh = 54 * scale;
+            ctx.fillStyle = hexToRgba(state.accent, 0.18);
+            drawRoundedRect(-bw / 2, -bh / 2, bw, bh, bh / 2);
+            ctx.fill();
+            ctx.strokeStyle = state.accent;
+            ctx.lineWidth = 2.5 * scale;
+            ctx.stroke();
+            ctx.fillStyle = state.accent;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(bt, 0, 1);
+            ctx.restore();
+          }
+
+          // Animated Accent Bar
+          const barW = 240 * scale * inBar;
+          ctx.fillStyle = state.accent;
+          drawRoundedRect(cx - barW / 2, cy - 150 * scale, barW, 10 * scale, 5 * scale);
+          ctx.fill();
+
+          // Staggered Headline Words
+          const fontSize = Math.round(104 * scale * state.headlineScale);
+          const fontSpec = `900 ${fontSize}px ${state.fontFamily}, sans-serif`;
+          const lines = wrapLines((state.reelHeadline || 'SHIP FASTER').toUpperCase(), w * 0.82, fontSpec);
+          const lineH = fontSize * 1.1;
+          const totalH = lines.length * lineH;
+
+          ctx.font = fontSpec;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, cy - totalH / 2 - 40 * scale, w, totalH + 80 * scale);
+          ctx.clip();
+          lines.forEach((ln, idx) => {
+            const p = easeOutQuart(seg(t, 0.10 + idx * 0.07, 0.36 + idx * 0.07));
+            const y = cy + (idx - (lines.length - 1) / 2) * lineH + (1 - p) * (100 * scale);
+            ctx.fillStyle = idx === lines.length - 1 ? state.accent : state.textColor;
+            ctx.fillText(ln, cx, y);
+          });
+          ctx.restore();
+
+          // Subtitle
+          ctx.save();
+          ctx.globalAlpha = outFade * inSub;
+          const subFont = `500 ${Math.round(32 * scale)}px Inter, sans-serif`;
+          const subLines = wrapLines(state.reelSubtitle, w * 0.78, subFont);
+          ctx.font = subFont;
+          ctx.fillStyle = state.mutedColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const startSubY = cy + totalH / 2 + 76 * scale + (1 - inSub) * 26 * scale;
+          subLines.forEach((sl, i) => ctx.fillText(sl, cx, startSubY + i * 44 * scale));
+          ctx.restore();
+
+          ctx.restore();
+        } else if (state.template === 'stat') {
+          const progress = easeOutQuart(seg(t, 0.08, 0.56));
+          const outFade = 1 - easeInOutCubic(seg(t, 0.88, 1.0));
+          const ringR = 230 * scale;
+
+          ctx.save();
+          ctx.globalAlpha = outFade;
+
+          for (let i = 0; i < 2; i++) {
+            const wt = (t * 1.4 + i * 0.5) % 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy - 30 * scale, ringR + wt * 115 * scale, 0, Math.PI * 2);
+            ctx.strokeStyle = hexToRgba(state.accent, (1 - wt) * 0.3);
+            ctx.lineWidth = 4 * scale;
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.arc(cx, cy - 30 * scale, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.lineWidth = 28 * scale;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy - 30 * scale, ringR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress * 0.88);
+          ctx.strokeStyle = state.accent;
+          ctx.lineWidth = 28 * scale;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = state.textColor;
+          ctx.font = `900 ${Math.round(134 * scale)}px ${state.fontFamily}, sans-serif`;
+          ctx.fillText(`${Math.round(progress * 60)}`, cx, cy - 48 * scale);
+
+          ctx.fillStyle = state.accent;
+          ctx.font = `700 ${Math.round(32 * scale)}px Inter, sans-serif`;
+          ctx.fillText('FPS RENDER', cx, cy + 40 * scale);
+
+          ctx.fillStyle = state.textColor;
+          ctx.font = `800 ${Math.round(48 * scale * state.headlineScale)}px ${state.fontFamily}, sans-serif`;
+          ctx.fillText((state.reelHeadline || '').toUpperCase(), cx, cy + ringR + 68 * scale);
+          ctx.fillStyle = state.mutedColor;
+          ctx.font = `500 ${Math.round(28 * scale)}px Inter, sans-serif`;
+          ctx.fillText(state.reelSubtitle.slice(0, 48), cx, cy + ringR + 122 * scale);
+
+          ctx.restore();
+        } else if (state.template === 'lower') {
+          const slideIn = easeOutBack(seg(t, 0.08, 0.36));
+          const subIn = easeOutQuart(seg(t, 0.22, 0.48));
+          const outFade = 1 - easeInOutCubic(seg(t, 0.86, 1.0));
+          const cardW = Math.min(w * 0.86, 860 * scale);
+          const cardH = 220 * scale;
+          const x = (w - cardW) / 2 - (1 - slideIn) * 140 * scale;
+          const y = h * 0.54;
+
+          ctx.save();
+          ctx.globalAlpha = outFade;
+
+          ctx.fillStyle = 'rgba(17, 19, 25, 0.94)';
+          drawRoundedRect(x, y, cardW, cardH, 24 * scale);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+          ctx.lineWidth = 2.5 * scale;
+          ctx.stroke();
+
+          ctx.fillStyle = state.accent;
+          drawRoundedRect(x, y, 22 * scale, cardH, 24 * scale);
+          ctx.fill();
+          ctx.fillRect(x + 11 * scale, y, 11 * scale, cardH);
+
+          const bx = x + 56 * scale;
+          ctx.fillStyle = hexToRgba(state.accent, 0.2);
+          drawRoundedRect(bx, y + 34 * scale, 160 * scale, 38 * scale, 19 * scale);
+          ctx.fill();
+          ctx.fillStyle = state.accent;
+          ctx.font = `700 ${Math.round(18 * scale)}px Inter, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText((state.reelBadge || 'LIVE').toUpperCase(), bx + 20 * scale, y + 54 * scale);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `800 ${Math.round(54 * scale * state.headlineScale)}px ${state.fontFamily}, sans-serif`;
+          ctx.fillText((state.reelHeadline || '').toUpperCase(), bx, y + 118 * scale);
+
+          ctx.globalAlpha = outFade * subIn;
+          ctx.fillStyle = '#A1AABF';
+          ctx.font = `500 ${Math.round(28 * scale)}px Inter, sans-serif`;
+          ctx.fillText(state.reelSubtitle.slice(0, 46), bx + (1 - subIn) * 28 * scale, y + 168 * scale);
+
+          ctx.restore();
+        } else if (state.template === 'neon') {
+          const horizonY = h * 0.54;
+
+          ctx.save();
+          ctx.strokeStyle = hexToRgba(state.accent, 0.55);
+          ctx.lineWidth = 2.2 * scale;
+          for (let i = -12; i <= 12; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx + i * 28 * scale, horizonY);
+            ctx.lineTo(cx + i * 220 * scale, h + 40);
+            ctx.stroke();
+          }
+          for (let i = 0; i < 10; i++) {
+            const p = ((i / 10) + t * 0.8) % 1;
+            const y = horizonY + Math.pow(p, 2.3) * (h - horizonY + 40);
+            ctx.beginPath();
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+            ctx.strokeStyle = hexToRgba(state.accent, 0.14 + p * 0.65);
+            ctx.stroke();
+          }
+
+          const orbR = 165 * scale;
+          const orbY = horizonY - 110 * scale;
+          const og = ctx.createLinearGradient(cx, orbY - orbR, cx, orbY + orbR);
+          og.addColorStop(0, '#FFFFFF');
+          og.addColorStop(0.55, state.accent);
+          og.addColorStop(1, hexToRgba(state.accent, 0.1));
+          ctx.beginPath();
+          ctx.arc(cx, orbY, orbR, 0, Math.PI * 2);
+          ctx.fillStyle = og;
+          ctx.fill();
+
+          const bob = Math.sin(t * Math.PI * 2) * 10 * scale;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = hexToRgba(state.accent, 0.85);
+          ctx.shadowBlur = 28 * scale;
+          ctx.fillStyle = state.textColor;
+          ctx.font = `900 ${Math.round(86 * scale * state.headlineScale)}px ${state.fontFamily}, sans-serif`;
+          ctx.fillText((state.reelHeadline || '').toUpperCase(), cx, horizonY - 110 * scale + bob);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = state.mutedColor;
+          ctx.font = `600 ${Math.round(28 * scale)}px Inter, sans-serif`;
+          ctx.fillText(state.reelSubtitle.slice(0, 48), cx, horizonY + 66 * scale);
+          ctx.restore();
+        }
+
+        drawParticles(w, h, t);
+        drawSafeZone(w, h);
+      }
+
+      // ================================================================
+      // 6. CAROUSEL SLIDE RENDERER (Mode 2: 4:5 • 1080×1350)
+      // ================================================================
+      function renderCarouselSlide() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const slide = state.slides[state.activeSlideIdx] || state.slides[0];
+        const pad = 92;
+
+        drawBackgroundAndPattern(w, h, 0);
+
+        // Top accent strip
+        ctx.fillStyle = state.accent;
+        ctx.fillRect(0, 0, w, 16);
+
+        // Subtle decorative corner frame
+        ctx.save();
+        ctx.strokeStyle = hexToRgba(state.accent, 0.25);
+        ctx.lineWidth = 3;
+        drawRoundedRect(46, 56, w - 92, h - 112, 34);
+        ctx.stroke();
+        ctx.restore();
+
+        // Top Left Badge Pill
+        const badgeText = (slide.badge || 'SWIPE →').toUpperCase();
+        ctx.font = '700 28px Inter, sans-serif';
+        const bw = ctx.measureText(badgeText).width + 58;
+        const bh = 62;
+        ctx.fillStyle = hexToRgba(state.accent, 0.16);
+        drawRoundedRect(pad, 118, bw, bh, bh / 2);
+        ctx.fill();
+        ctx.strokeStyle = state.accent;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = state.accent;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, pad + 29, 150);
+
+        // Top Right Slide Counter Badge
+        const counterText = `${String(state.activeSlideIdx + 1).padStart(2, '0')} / ${String(state.slides.length).padStart(2, '0')}`;
+        ctx.font = '700 28px Inter, sans-serif';
+        const cw = ctx.measureText(counterText).width + 48;
+        ctx.fillStyle = hexToRgba(state.textColor, 0.08);
+        drawRoundedRect(w - pad - cw, 118, cw, bh, bh / 2);
+        ctx.fill();
+        ctx.fillStyle = state.textColor;
+        ctx.textAlign = 'center';
+        ctx.fillText(counterText, w - pad - cw / 2, 150);
+
+        // Center-Left Bold Headline
+        const headSize = Math.round(92 * state.headlineScale);
+        const headFont = `900 ${headSize}px ${state.fontFamily}, sans-serif`;
+        const hLines = wrapLines((slide.headline || '').toUpperCase(), w - pad * 2, headFont);
+        const lineH = headSize * 1.12;
+        const startY = h * 0.44 - ((hLines.length - 1) * lineH) / 2;
+
+        ctx.font = headFont;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        hLines.forEach((ln, idx) => {
+          ctx.fillStyle = idx === hLines.length - 1 ? state.accent : state.textColor;
+          ctx.fillText(ln, pad, startY + idx * lineH);
+        });
+
+        // Accent Divider Bar
+        const barY = startY + hLines.length * lineH - 18;
+        ctx.fillStyle = state.accent;
+        drawRoundedRect(pad, barY, 130, 10, 5);
+        ctx.fill();
+
+        // Subtitle Copy
+        const subFont = '500 38px Inter, sans-serif';
+        const sLines = wrapLines(slide.subtitle || '', w - pad * 2, subFont);
+        ctx.font = subFont;
+        ctx.fillStyle = state.mutedColor;
+        sLines.forEach((sl, i) => ctx.fillText(sl, pad, barY + 72 + i * 54));
+
+        // Bottom Footer Progress Dots + Brand Mark
+        const footerY = h - 118;
+        ctx.font = '700 24px Inter, sans-serif';
+        ctx.fillStyle = state.mutedColor;
+        ctx.textAlign = 'left';
+        ctx.fillText('KINETIK STUDIO', pad, footerY);
+
+        const dotGap = 24;
+        const totalDotsW = (state.slides.length - 1) * dotGap;
+        const dotStartX = w - pad - totalDotsW;
+        for (let i = 0; i < state.slides.length; i++) {
+          const isActive = i === state.activeSlideIdx;
+          ctx.fillStyle = isActive ? state.accent : hexToRgba(state.textColor, 0.22);
+          ctx.beginPath();
+          ctx.arc(dotStartX + i * dotGap, footerY, isActive ? 9 : 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawSafeZone(w, h);
+      }
+
+      // ================================================================
+      // 7. ANIMATION LOOP (60 FPS)
+      // ================================================================
+      let lastTs = 0;
+      let fpsFrames = 0;
+      let fpsCheck = performance.now();
+
+      function tick(now) {
+        if (!lastTs) lastTs = now;
+        const dt = (now - lastTs) / 1000;
+        lastTs = now;
+
+        fpsFrames++;
+        if (now - fpsCheck >= 500) {
+          const fps = Math.min(60, Math.round((fpsFrames * 1000) / (now - fpsCheck)));
+          elFpsValue.textContent = `${fps} FPS`;
+          fpsFrames = 0;
+          fpsCheck = now;
+        }
+
+        if (state.mode === 'reel') {
+          if (state.isPlaying) {
+            state.progress += (dt * state.speed) / state.duration;
+            if (state.progress >= 1) {
+              state.progress %= 1;
+              if (!state.isRecording) playSFX('whoosh');
+            }
+            elScrubber.value = state.progress.toFixed(3);
+          }
+          elTimeLabel.textContent = `${(state.progress * state.duration).toFixed(2)}s / ${state.duration.toFixed(2)}s`;
+          renderReelFrame(state.progress);
+        } else {
+          renderCarouselSlide();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // ================================================================
+      // 8. TOAST & EXPORTS (PNG + WEBM VIDEO RECORDING)
+      // ================================================================
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.style.opacity = '1';
+        elToast.style.transform = 'translate(-50%, -6px)';
+        setTimeout(() => {
+          elToast.style.opacity = '0';
+          elToast.style.transform = 'translate(-50%, 0)';
+        }, 2500);
+      }
+
+      document.getElementById('btnExportPNG').addEventListener('click', () => {
+        try {
+          playSFX('pop');
+          const prevSafe = state.showSafeZone;
+          state.showSafeZone = false;
+          if (state.mode === 'reel') renderReelFrame(state.progress);
+          else renderCarouselSlide();
+          const url = canvas.toDataURL('image/png');
+          state.showSafeZone = prevSafe;
+
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = state.mode === 'reel'
+            ? `kinetik-reel-${state.template}-${Date.now()}.png`
+            : `kinetik-slide-${state.activeSlideIdx + 1}.png`;
+          a.click();
+          showToast('High-resolution PNG exported!');
+        } catch (err) {
+          showToast('PNG export failed in this browser.');
+        }
+      });
+
+      document.getElementById('btnExportWebM').addEventListener('click', () => {
+        if (state.isRecording) return;
+        if (state.mode !== 'reel') {
+          setMode('reel');
+        }
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+          showToast('WebM recording is not supported in this browser.');
+          return;
+        }
+        try {
+          playSFX('click');
+          state.isRecording = true;
+          state.progress = 0;
+          state.isPlaying = true;
+          syncPlayPauseIcons();
+
+          const hud = document.getElementById('recordingHUD');
+          const bar = document.getElementById('recProgressBar');
+          const pctEl = document.getElementById('recPercent');
+          const recBtn = document.getElementById('btnExportWebM');
+          const recDot = document.getElementById('recDot');
+          const recLbl = document.getElementById('recBtnLabel');
+
+          const stream = canvas.captureStream(60);
+          let options = { mimeType: 'video/webm;codecs=vp9' };
+          if (!MediaRecorder.isTypeSupported(options.mimeType)) options = { mimeType: 'video/webm' };
+          const recorder = new MediaRecorder(stream, options);
+          const chunks = [];
+
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `kinetik-reel-${state.template}.webm`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+            state.isRecording = false;
+            hud.classList.add('hidden');
+            bar.style.width = '0%';
+            recBtn.disabled = false;
+            recDot.classList.remove('pulse-dot');
+            recLbl.textContent = 'Record WebM';
+            showToast('WebM video exported!');
+          };
+
+          hud.classList.remove('hidden');
+          recBtn.disabled = true;
+          recDot.classList.add('pulse-dot');
+          recLbl.textContent = 'Recording...';
+          recorder.start();
+
+          const totalMs = (state.duration / state.speed) * 1000;
+          const startMs = performance.now();
+          const timer = setInterval(() => {
+            const pct = Math.min(100, Math.round(((performance.now() - startMs) / totalMs) * 100));
+            pctEl.textContent = `${pct}%`;
+            bar.style.width = `${pct}%`;
+            if (pct >= 100) {
+              clearInterval(timer);
+              recorder.stop();
+            }
+          }, 70);
+        } catch (err) {
+          state.isRecording = false;
+          showToast('Could not start WebM recording.');
+        }
+      });
+
+      // ================================================================
+      // 9. UI SYNC & EVENT WIRING
+      // ================================================================
+      const inputHeadline = document.getElementById('inputHeadline');
+      const inputSubtitle = document.getElementById('inputSubtitle');
+      const inputBadge = document.getElementById('inputBadge');
+
+      function syncInspectorInputs() {
+        if (state.mode === 'reel') {
+          inputHeadline.value = state.reelHeadline;
+          inputSubtitle.value = state.reelSubtitle;
+          inputBadge.value = state.reelBadge;
+        } else {
+          const s = state.slides[state.activeSlideIdx];
+          inputHeadline.value = s.headline;
+          inputSubtitle.value = s.subtitle;
+          inputBadge.value = s.badge;
+        }
+      }
+
+      function renderSlideList() {
+        const list = document.getElementById('slideList');
+        list.innerHTML = '';
+        state.slides.forEach((s, idx) => {
+          const active = idx === state.activeSlideIdx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full p-2.5 rounded-xl border text-left transition ${
+            active ? 'bg-[#C90020]/15 border-[#C90020] text-white' : 'bg-[#181B24] border-[#232734] text-[#CBD5E1] hover:border-[#37405A]'
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider ${active ? 'text-[#FF4D6A]' : 'text-[#8B93A7]'}">Slide ${idx + 1}</span>
+              <span class="text-[10px] font-mono text-[#8B93A7]">4:5</span>
+            </div>
+            <div class="text-xs font-semibold truncate">${s.headline || 'Untitled Slide'}</div>
+          `;
+          btn.addEventListener('click', () => {
+            state.activeSlideIdx = idx;
+            playSFX('pop');
+            renderSlideList();
+            syncInspectorInputs();
+            document.getElementById('carouselCounterLabel').textContent = `Slide ${idx + 1} of ${state.slides.length}`;
+          });
+          list.appendChild(btn);
+        });
+        document.getElementById('carouselCounterLabel').textContent = `Slide ${state.activeSlideIdx + 1} of ${state.slides.length}`;
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        playSFX('whoosh');
+
+        const isReel = mode === 'reel';
+        document.getElementById('tabReel').className = `mode-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${isReel ? 'bg-[#C90020] text-white shadow' : 'text-[#8B93A7] hover:text-white'}`;
+        document.getElementById('tabCarousel').className = `mode-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${!isReel ? 'bg-[#C90020] text-white shadow' : 'text-[#8B93A7] hover:text-white'}`;
+
+        document.getElementById('leftReelPanel').classList.toggle('hidden', !isReel);
+        document.getElementById('leftCarouselPanel').classList.toggle('hidden', isReel);
+        document.getElementById('timelineBar').classList.toggle('hidden', !isReel);
+        document.getElementById('carouselBottomBar').classList.toggle('hidden', isReel);
+        document.getElementById('carouselBottomBar').classList.toggle('flex', !isReel);
+        document.getElementById('reelPhysicsSection').classList.toggle('hidden', !isReel);
+        document.getElementById('stageFpsBadge').classList.toggle('hidden', !isReel);
+
+        if (isReel) {
+          const cfg = ASPECTS[state.aspect];
+          canvas.width = cfg.width;
+          canvas.height = cfg.height;
+          elStageResBadge.textContent = cfg.label;
+        } else {
+          canvas.width = 1080;
+          canvas.height = 1350;
+          elStageResBadge.textContent = '1080×1350 (4:5)';
+          renderSlideList();
+        }
+        syncInspectorInputs();
+      }
+
+      function syncPlayPauseIcons() {
+        document.getElementById('iconPlay').classList.toggle('hidden', state.isPlaying);
+        document.getElementById('iconPause').classList.toggle('hidden', !state.isPlaying);
+      }
+
+      // Tabs
+      document.getElementById('tabReel').addEventListener('click', () => setMode('reel'));
+      document.getElementById('tabCarousel').addEventListener('click', () => setMode('carousel'));
+
+      // Templates
+      document.querySelectorAll('.tpl-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tpl-btn').forEach((b) => {
+            b.className = 'tpl-btn w-full p-3 rounded-xl border text-left transition flex items-start gap-2.5 bg-[#181B24] border-[#232734] hover:border-[#37405A]';
+          });
+          btn.className = 'tpl-btn w-full p-3 rounded-xl border text-left transition flex items-start gap-2.5 bg-[#C90020]/15 border-[#C90020]';
+          state.template = btn.dataset.template;
+          state.progress = 0;
+          state.isPlaying = true;
+          syncPlayPauseIcons();
+          playSFX('whoosh');
+        });
+      });
+
+      // Aspects
+      document.querySelectorAll('.aspect-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.aspect-btn').forEach((b) => {
+            b.className = 'aspect-btn py-2 px-1 rounded-lg border text-[11px] font-medium bg-[#181B24] border-[#232734] text-[#8B93A7] hover:text-white transition';
+          });
+          btn.className = 'aspect-btn py-2 px-1 rounded-lg border text-[11px] font-semibold bg-[#C90020] border-[#C90020] text-white transition';
+          state.aspect = btn.dataset.aspect;
+          const cfg = ASPECTS[state.aspect];
+          canvas.width = cfg.width;
+          canvas.height = cfg.height;
+          elStageResBadge.textContent = cfg.label;
+          playSFX('click');
+        });
+      });
+
+      // Presets
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.preset-btn').forEach((b) => {
+            b.className = 'preset-btn p-2.5 rounded-xl border text-left transition bg-[#181B24] border-[#232734] hover:border-[#37405A]';
+          });
+          btn.className = 'preset-btn p-2.5 rounded-xl border text-left transition bg-[#C90020]/15 border-[#C90020]';
+          const p = PRESETS[btn.dataset.preset];
+          state.presetKey = btn.dataset.preset;
+          state.accent = p.accent;
+          state.accentDark = p.bgSecondary;
+          state.bg = p.bg;
+          state.textColor = p.text;
+          state.mutedColor = p.muted;
+          document.getElementById('colorAccent').value = p.accent;
+          document.getElementById('colorBg').value = p.bg;
+          playSFX('pop');
+        });
+      });
+
+      // Pattern toggles
+      document.querySelectorAll('.pat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pat-btn').forEach((b) => {
+            b.className = 'pat-btn py-1.5 rounded-lg border text-[11px] font-medium bg-[#181B24] border-[#232734] text-[#8B93A7] hover:text-white transition';
+          });
+          btn.className = 'pat-btn py-1.5 rounded-lg border text-[11px] font-semibold bg-[#C90020] border-[#C90020] text-white transition';
+          state.pattern = btn.dataset.pattern;
+          playSFX('click');
+        });
+      });
+
+      // Text Inputs
+      inputHeadline.addEventListener('input', (e) => {
+        if (state.mode === 'reel') state.reelHeadline = e.target.value;
+        else { state.slides[state.activeSlideIdx].headline = e.target.value; renderSlideList(); }
+      });
+      inputSubtitle.addEventListener('input', (e) => {
+        if (state.mode === 'reel') state.reelSubtitle = e.target.value;
+        else state.slides[state.activeSlideIdx].subtitle = e.target.value;
+      });
+      inputBadge.addEventListener('input', (e) => {
+        if (state.mode === 'reel') state.reelBadge = e.target.value;
+        else state.slides[state.activeSlideIdx].badge = e.target.value;
+      });
+
+      // Font & Size & Colors
+      document.getElementById('selectFont').addEventListener('change', (e) => { state.fontFamily = e.target.value; });
+      document.getElementById('sliderHeadlineScale').addEventListener('input', (e) => {
+        state.headlineScale = parseFloat(e.target.value);
+        document.getElementById('headlineScaleVal').textContent = `${Math.round(state.headlineScale * 100)}%`;
+      });
+      document.getElementById('colorAccent').addEventListener('input', (e) => { state.accent = e.target.value; });
+      document.getElementById('colorBg').addEventListener('input', (e) => { state.bg = e.target.value; });
+
+      // Reel Timeline Controls
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        syncPlayPauseIcons();
+        playSFX('click');
+      });
+      document.getElementById('btnRestart').addEventListener('click', () => {
+        state.progress = 0;
+        state.isPlaying = true;
+        syncPlayPauseIcons();
+        playSFX('whoosh');
+      });
+      elScrubber.addEventListener('input', (e) => {
+        state.isPlaying = false;
+        syncPlayPauseIcons();
+        state.progress = parseFloat(e.target.value);
+      });
+      document.getElementById('sliderDuration').addEventListener('input', (e) => {
+        state.duration = parseFloat(e.target.value);
+        document.getElementById('durationVal').textContent = `${state.duration.toFixed(1)}s`;
+      });
+      document.getElementById('sliderSpeed').addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        document.getElementById('speedVal').textContent = `${state.speed.toFixed(1)}x`;
+      });
+      document.getElementById('toggleParticles').addEventListener('change', (e) => { state.showParticles = e.target.checked; });
+
+      // Carousel Add / Delete / Prev / Next
+      document.getElementById('btnAddSlide').addEventListener('click', () => {
+        state.slides.push({
+          badge: 'NEW POINT',
+          headline: `SLIDE ${state.slides.length + 1} HEADLINE`,
+          subtitle: 'Edit this slide from the right inspector panel.'
+        });
+        state.activeSlideIdx = state.slides.length - 1;
+        renderSlideList();
+        syncInspectorInputs();
+        playSFX('pop');
+      });
+      document.getElementById('btnDeleteSlide').addEventListener('click', () => {
+        if (state.slides.length <= 1) {
+          showToast('At least one slide is required.');
+          return;
+        }
+        state.slides.splice(state.activeSlideIdx, 1);
+        state.activeSlideIdx = Math.max(0, state.activeSlideIdx - 1);
+        renderSlideList();
+        syncInspectorInputs();
+        playSFX('click');
+      });
+      document.getElementById('btnPrevSlide').addEventListener('click', () => {
+        state.activeSlideIdx = (state.activeSlideIdx - 1 + state.slides.length) % state.slides.length;
+        renderSlideList();
+        syncInspectorInputs();
+        playSFX('pop');
+      });
+      document.getElementById('btnNextSlide').addEventListener('click', () => {
+        state.activeSlideIdx = (state.activeSlideIdx + 1) % state.slides.length;
+        renderSlideList();
+        syncInspectorInputs();
+        playSFX('pop');
+      });
+
+      // Safe Zone & Zoom & Mute
+      const btnSafeZone = document.getElementById('btnSafeZone');
+      btnSafeZone.addEventListener('click', () => {
+        state.showSafeZone = !state.showSafeZone;
+        btnSafeZone.classList.toggle('border-[#C90020]', state.showSafeZone);
+        btnSafeZone.classList.toggle('text-white', state.showSafeZone);
+        playSFX('click');
+      });
+      function setZoom(z) {
+        state.zoom = Math.max(0.5, Math.min(1.4, z));
+        canvas.style.transform = `scale(${state.zoom})`;
+        document.getElementById('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+      document.getElementById('btnZoomIn').addEventListener('click', () => setZoom(state.zoom + 0.1));
+      document.getElementById('btnZoomOut').addEventListener('click', () => setZoom(state.zoom - 0.1));
+
+      document.getElementById('btnMute').addEventListener('click', () => {
+        state.muted = !state.muted;
+        document.getElementById('iconSoundOn').classList.toggle('hidden', state.muted);
+        document.getElementById('iconSoundOff').classList.toggle('hidden', !state.muted);
+        if (!state.muted) playSFX('pop');
+      });
+
+      // Spacebar Play/Pause shortcut
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && state.mode === 'reel' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          state.isPlaying = !state.isPlaying;
+          syncPlayPauseIcons();
+        }
+      });
+
+      // Start render loop on load
+      window.addEventListener('load', () => {
+        renderSlideList();
+        requestAnimationFrame(tick);
+      });
+    })();
+  </script>
+</body>
+</html>
